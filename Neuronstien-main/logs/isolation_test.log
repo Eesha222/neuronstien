@@ -1,0 +1,35 @@
+==============================================================================
+SECTION 4a ISOLATION TEST — is the measurement really OUR process only?
+==============================================================================
+  energy path : no hardware energy counter available: Intel RAPL does not exist on Apple silicon, and macOS `powermetrics` requires root. Falling back to process CPU-time x a stated power assumption -- an ESTIMATE, not a measurement.
+  machine     : 10 cores; sweeping background load over [0, 2, 5, 10]
+  criterion   : STRICT = drift <= 25% at every load level
+
+   0 background CPU burners:
+       168.58 ns CPU/op   6.743e-07 J/op (min over 5 trials)
+   2 background CPU burners:
+       184.40 ns CPU/op   7.376e-07 J/op (min over 5 trials)
+   5 background CPU burners:
+       224.30 ns CPU/op   8.972e-07 J/op (min over 5 trials)
+  10 background CPU burners:
+       224.16 ns CPU/op   8.967e-07 J/op (min over 5 trials)
+
+------------------------------------------------------------------------------
+   0 burners :  168.58 ns/op   drift   +0.0%
+   2 burners :  184.40 ns/op   drift   +9.4%
+   5 burners :  224.30 ns/op   drift  +33.0%
+  10 burners :  224.16 ns/op   drift  +33.0%
+------------------------------------------------------------------------------
+  STRICT   : FAIL — worst drift 33.0% vs 25% tolerance
+  MATERIAL : does NOT affect any conclusion — the drift is 0.12 orders of
+             magnitude, against a 2.41-order gap to the next substrate (CPU-native).
+------------------------------------------------------------------------------
+  Perfect per-process energy isolation is impossible on a shared consumer OS.
+  This method yields a defensible MARGINAL estimate, not an absolute truth.
+
+  HOW THIS IS HANDLED (not hidden): the worst-case drift is folded into the
+  reported uncertainty of the Python-simulation bar in fig3, and the failure is
+  recorded in VERIFICATION.md. The measured figure is reported as a range that
+  already contains the contention effect.
+
+wrote outputs/results_isolation_test.json
